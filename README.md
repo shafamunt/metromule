@@ -1,32 +1,41 @@
-# React + TypeScript + Vite
+# MetroMule
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Warren ↔ Ann Arbor peer convenience ops: Tech Conduit, Pantry Pipeline, Peer Express rides, and Marketplace hauls.
 
-Currently, two official plugins are available:
+**Live:** https://metromule.muntasirshafayet.workers.dev  
+**Custom domain:** https://metromule.org (Workers custom domain attached; DNS may still be propagating)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Stack: React + Vite SPA, Hono API Worker, D1, KV (payment proofs / QR images).
 
-## React Compiler
+## Local
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cp .dev.vars.example .dev.vars   # set ADMIN_PASSWORD + SESSION_SECRET
+npm install
+npm run db:migrate:local
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- App: http://localhost:5173
+- Admin: `/admin/login`
+
+## Deploy
+
+```bash
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put SESSION_SECRET
+npm run db:migrate:remote
+npm run deploy
+```
+
+## First admin steps
+
+1. Sign in at `/admin/login` (production password was set as `metromule-dev` — change it with `wrangler secret put ADMIN_PASSWORD`)
+2. Settings → set Venmo / Zelle / Cash App handles
+3. Upload QR images
+4. Open a pantry week + create Fri/Sun trips
+
+## Notes
+
+- Payments are P2P gifts (Venmo / Zelle / Cash App), confirmed manually in the admin payment queue.
+- R2 was not enabled on the account at setup time, so files use KV instead.
