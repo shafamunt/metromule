@@ -13,6 +13,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink to="/pantry">Pantry</NavLink>
           <NavLink to="/rides">Rides</NavLink>
           <NavLink to="/haul">Haul</NavLink>
+          <NavLink to="/roadside">Roadside</NavLink>
           <NavLink to="/track">Track</NavLink>
         </nav>
       </header>

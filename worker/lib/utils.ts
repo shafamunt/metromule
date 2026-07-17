@@ -1,5 +1,6 @@
-export type OrderType = "tech" | "pantry" | "ride" | "haul";
+export type OrderType = "tech" | "pantry" | "ride" | "haul" | "roadside";
 export type OrderStatus =
+  | "awaiting_confirm"
   | "pending_payment"
   | "payment_submitted"
   | "paid"

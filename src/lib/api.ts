@@ -9,6 +9,7 @@ export type PublicSettings = {
   pantry_markup_bps: number;
   pantry_handling_cents: number;
   haul_fee_cents: number;
+  contact_phone: string;
   contact_note: string;
 };
 
@@ -116,6 +117,14 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }).then((r) => parse<{ id: string; code: string; total_cents: number }>(r)),
+  createRoadside: (body: unknown) =>
+    fetch("/api/orders/roadside", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) =>
+      parse<{ id: string; code: string; total_cents: number; status: string }>(r),
+    ),
   lookup: (code: string, email: string) =>
     fetch(`/api/orders/lookup?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`).then(
       (r) => parse<{ order: Order; items: unknown[] }>(r),

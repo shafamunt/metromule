@@ -223,6 +223,30 @@ h2,
   margin-top: 1.25rem;
 }
 
+.roadside-grid {
+  margin: 1.25rem 0;
+}
+
+.roadside-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(28, 46, 36, 0.7), rgba(12, 18, 16, 0.4));
+}
+
+.roadside-grid strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.roadside-grid span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .service-links a {
   display: flex;
   flex-direction: column;
@@ -373,7 +397,8 @@ select:focus {
 }
 
 .status-payment_submitted,
-.status-pending_payment {
+.status-pending_payment,
+.status-awaiting_confirm {
   color: #ffd27a;
 }
 

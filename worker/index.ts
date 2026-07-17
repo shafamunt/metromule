@@ -40,6 +40,7 @@ app.get("/api/settings/public", async (c) => {
     pantry_markup_bps: Number(s.pantry_markup_bps ?? 1000),
     pantry_handling_cents: Number(s.pantry_handling_cents ?? 500),
     haul_fee_cents: Number(s.haul_fee_cents ?? 3000),
+    contact_phone: s.contact_phone ?? "",
     contact_note: s.contact_note ?? "",
   });
 });
@@ -352,6 +353,59 @@ app.post("/api/orders/haul", async (c) => {
   return json({ id: oid, code, total_cents: fee, status: "pending_payment" }, 201);
 });
 
+app.post("/api/orders/roadside", async (c) => {
+  const body = await readJson<{
+    name: string;
+    email: string;
+    phone: string;
+    uniqname?: string;
+    service: "lockout" | "jumpstart" | "flat_tire";
+    location: string;
+    vehicle?: string;
+    notes?: string;
+  }>(c.req.raw);
+  if (!body?.name || !body.email || !body.phone || !body.service || !body.location) {
+    return error("name, email, phone, service, and location are required");
+  }
+  if (!["lockout", "jumpstart", "flat_tire"].includes(body.service)) {
+    return error("service must be lockout, jumpstart, or flat_tire");
+  }
+
+  const labels: Record<string, string> = {
+    lockout: "Lockout help",
+    jumpstart: "Jumpstart",
+    flat_tire: "Flat tire change",
+  };
+  const description = [
+    labels[body.service],
+    body.vehicle?.trim() ? `Vehicle: ${body.vehicle.trim()}` : null,
+    body.notes?.trim() || null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const customerId = await upsertCustomer(c.env.DB, body);
+  const oid = id("ord");
+  const code = orderCode();
+
+  await c.env.DB.prepare(
+    `INSERT INTO orders (id, code, type, status, customer_id, item_subtotal_cents, fee_cents, total_cents, payment_note, pickup_address, description)
+     VALUES (?, ?, 'roadside', 'awaiting_confirm', ?, 0, 0, 0, ?, ?, ?)`,
+  )
+    .bind(
+      oid,
+      code,
+      customerId,
+      code,
+      body.location.trim(),
+      description,
+    )
+    .run();
+
+  await audit(c.env.DB, oid, "roadside_request", body.service);
+  return json({ id: oid, code, total_cents: 0, status: "awaiting_confirm" }, 201);
+});
+
 app.get("/api/orders/lookup", async (c) => {
   const code = (c.req.query("code") ?? "").trim().toUpperCase();
   const email = (c.req.query("email") ?? "").trim().toLowerCase();
@@ -494,7 +548,7 @@ app.get("/api/admin/dashboard", async (c) => {
   const active = await c.env.DB.prepare(
     `SELECT o.*, c.name as customer_name
      FROM orders o JOIN customers c ON c.id = o.customer_id
-     WHERE o.status IN ('paid', 'in_progress', 'pending_payment')
+     WHERE o.status IN ('paid', 'in_progress', 'pending_payment', 'awaiting_confirm')
      ORDER BY o.updated_at DESC
      LIMIT 100`,
   ).all();
@@ -549,6 +603,7 @@ app.patch("/api/admin/orders/:id/status", async (c) => {
     c.req.raw,
   );
   const allowed = [
+    "awaiting_confirm",
     "pending_payment",
     "payment_submitted",
     "paid",

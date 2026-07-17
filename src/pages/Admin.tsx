@@ -222,6 +222,22 @@ export function AdminPage() {
                   <StatusPill status={o.status} />
                 </div>
                 <div className="btn-row">
+                  {o.status === "awaiting_confirm" && (
+                    <>
+                      <button
+                        className="btn primary"
+                        onClick={() => setStatus(o.id, "in_progress")}
+                      >
+                        Confirmed / en route
+                      </button>
+                      <button
+                        className="btn ghost"
+                        onClick={() => setStatus(o.id, "pending_payment")}
+                      >
+                        Quote → pay
+                      </button>
+                    </>
+                  )}
                   {o.status === "paid" && (
                     <button className="btn ghost" onClick={() => setStatus(o.id, "in_progress")}>
                       Start
@@ -368,6 +384,7 @@ export function AdminPage() {
             <h2>Payment handles & fees</h2>
             {(
               [
+                ["contact_phone", "Roadside / ops phone (shown on site)"],
                 ["venmo_handle", "Venmo"],
                 ["zelle_handle", "Zelle"],
                 ["cashapp_handle", "Cash App"],

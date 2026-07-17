@@ -65,8 +65,18 @@ export function TrackPage() {
               <StatusPill status={order.status} />
             </div>
             <p>
-              Total {money(order.total_cents)} · fee {money(order.fee_cents)}
+              {order.type === "roadside" && order.total_cents === 0
+                ? "Fee TBD after we confirm we can help"
+                : `Total ${money(order.total_cents)} · fee ${money(order.fee_cents)}`}
             </p>
+            {order.type === "roadside" && (
+              <p className="callout warn">
+                Local roadside only. Availability is pending — call to confirm before
+                assuming help is on the way.
+                {order.pickup_address ? ` Location on file: ${order.pickup_address}` : ""}
+              </p>
+            )}
+            {order.description && <p className="muted">{order.description}</p>}
             {items.length > 0 && (
               <ul className="plain-list">
                 {items.map((it, i) => (
@@ -75,6 +85,9 @@ export function TrackPage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {order.status === "awaiting_confirm" && (
+              <p className="callout">Waiting on a call/confirm — we have your request.</p>
             )}
             {order.status === "pending_payment" && (
               <Link

@@ -17,22 +17,22 @@ export function HomePage() {
         <p className="brand-hero">MetroMule</p>
         <h1>Your Friday–Sunday corridor, stocked and seated.</h1>
         <p className="lede">
-          Micro Center gear, Warren pantry runs, campus rides, and Marketplace hauls —
-          booked ahead on the weekly Warren ↔ Ann Arbor commute.
+          Micro Center gear, Warren pantry runs, campus rides, Marketplace hauls, and local
+          roadside help — booked ahead on the weekly Warren ↔ Ann Arbor commute.
         </p>
         <div className="cta-row">
           <Link className="btn primary" to="/pantry">
             Order pantry
           </Link>
-          <Link className="btn ghost" to="/rides">
-            Book a seat
+          <Link className="btn ghost" to="/roadside">
+            Roadside help
           </Link>
         </div>
       </section>
 
       <section className="services-strip">
-        <h2>Four ways to ride the mule</h2>
-        <p className="section-lede">Pick a service. Pay peer-to-peer. Track your code.</p>
+        <h2>Ways to ride the mule</h2>
+        <p className="section-lede">Pick a service. Pay peer-to-peer when booking. Call to confirm roadside.</p>
         <div className="service-links">
           <Link to="/tech">
             <strong>Tech Conduit</strong>
@@ -49,6 +49,10 @@ export function HomePage() {
           <Link to="/haul">
             <strong>Marketplace Haul</strong>
             <span>Mini-fridges, bikes, and packages along the route</span>
+          </Link>
+          <Link to="/roadside">
+            <strong>Roadside Assist</strong>
+            <span>Local lockouts, jumpstarts & flats — call to confirm availability</span>
           </Link>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { TechPage } from "./pages/Tech";
 import { PantryPage } from "./pages/Pantry";
 import { RidesPage } from "./pages/Rides";
 import { HaulPage } from "./pages/Haul";
+import { RoadsidePage } from "./pages/Roadside";
 import { PayPage } from "./pages/Pay";
 import { TrackPage } from "./pages/Track";
 import { AdminLoginPage, AdminPage } from "./pages/Admin";
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/pantry" element={<PantryPage />} />
         <Route path="/rides" element={<RidesPage />} />
         <Route path="/haul" element={<HaulPage />} />
+        <Route path="/roadside" element={<RoadsidePage />} />
         <Route path="/pay/:code" element={<PayPage />} />
         <Route path="/track" element={<TrackPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
