@@ -8,6 +8,7 @@ export type PublicSettings = {
   tech_fee_cents: number;
   pantry_markup_bps: number;
   pantry_handling_cents: number;
+  haul_fee_cents: number;
   contact_note: string;
 };
 
@@ -99,6 +100,12 @@ export const api = {
     }).then((r) => parse<{ id: string; code: string; total_cents: number }>(r)),
   createPantry: (body: unknown) =>
     fetch("/api/orders/pantry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) => parse<{ id: string; code: string; total_cents: number }>(r)),
+  createRide: (body: unknown) =>
+    fetch("/api/orders/ride", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

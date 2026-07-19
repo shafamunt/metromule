@@ -1,7 +1,7 @@
 # MetroMule
 
-Lean Warren ↔ Ann Arbor weekend purchasing and delivery pilot: Tech Conduit and Pantry
-Pipeline, with small Marketplace items reviewed case by case.
+Warren ↔ Ann Arbor weekend corridor ops: Tech Conduit, Pantry Pipeline, Peer Express rides,
+and Marketplace Haul packages.
 
 **Live:** https://metromule.muntasirshafayet.workers.dev  
 **Custom domain:** https://metromule.org (Workers custom domain attached; DNS may still be propagating)
@@ -34,12 +34,12 @@ npm run deploy
 1. Set a strong admin password with `wrangler secret put ADMIN_PASSWORD`, then sign in at `/admin/login`
 2. Settings → set Venmo / Zelle / Cash App handles
 3. Upload QR images
-4. Open a pantry week and create Fri/Sun logistics runs
+4. Open a pantry week and create Fri/Sun trips (seats + seat price)
 
 ## Notes
 
-- MetroMule operates as a purchasing and delivery agent: customers reimburse actual item
-  costs and pay a disclosed service fee.
+- Pantry and tech operate as purchasing/delivery agency: customers reimburse item costs and pay a disclosed service fee.
+- Rides and hauls book against published corridor trips, then pay via Venmo / Zelle / Cash App.
 - Venmo / Zelle / Cash App transfers are confirmed manually in the admin payment queue.
-- Passenger rides and roadside assistance are not offered.
+- Roadside assistance is not offered.
 - R2 was not enabled on the account at setup time, so files use KV instead.
