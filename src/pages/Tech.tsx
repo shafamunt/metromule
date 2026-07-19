@@ -34,7 +34,6 @@ export function TechPage() {
     try {
       const res = await api.createTech({
         ...contact,
-        fee_cents: feeCents,
         items: items.map((i) => ({
           title: i.title,
           url: i.url || undefined,
@@ -56,8 +55,8 @@ export function TechPage() {
       <section className="page">
         <h1>Tech Conduit</h1>
         <p className="section-lede">
-          Send exact Micro Center links (open-box or clearance). You pay item cost + a flat
-          delivery fee upfront.
+          Send exact Micro Center links (open-box or clearance). MetroMule buys as your agent;
+          you reimburse the item receipt total plus the disclosed service fee before pickup.
         </p>
         <form className="panel" onSubmit={onSubmit}>
           <ContactFields values={contact} onChange={setContact} />

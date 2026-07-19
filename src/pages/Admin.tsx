@@ -130,8 +130,8 @@ export function AdminPage() {
     await api.adminCreateTrip({
       direction: String(fd.get("direction")),
       depart_at: String(fd.get("depart_at")).replace("T", " "),
-      seats_total: Number(fd.get("seats_total") || 3),
-      price_cents: Math.round(Number(fd.get("price_dollars") || 15) * 100),
+      seats_total: 1,
+      price_cents: 0,
       notes: String(fd.get("notes") || ""),
     });
     e.currentTarget.reset();
@@ -331,7 +331,7 @@ export function AdminPage() {
         {tab === "trips" && (
           <div className="stack">
             <form className="panel" onSubmit={createTrip}>
-              <h2>Create trip</h2>
+              <h2>Create logistics run</h2>
               <div className="grid-2">
                 <Field label="Direction">
                   <select name="direction" required>
@@ -341,12 +341,6 @@ export function AdminPage() {
                 </Field>
                 <Field label="Depart">
                   <input name="depart_at" type="datetime-local" required />
-                </Field>
-                <Field label="Seats">
-                  <input name="seats_total" type="number" defaultValue={3} min={1} />
-                </Field>
-                <Field label="Price (USD)">
-                  <input name="price_dollars" type="number" defaultValue={15} step="0.01" />
                 </Field>
               </div>
               <Field label="Notes">
@@ -358,8 +352,7 @@ export function AdminPage() {
               <article className="panel compact" key={t.id}>
                 <div className="row-between">
                   <div>
-                    {directionLabel(t.direction)} · {formatWhen(t.depart_at)} ·{" "}
-                    {money(t.price_cents)} · {t.seats_taken}/{t.seats_total} seats
+                    {directionLabel(t.direction)} · {formatWhen(t.depart_at)}
                   </div>
                   <StatusPill status={t.status} />
                 </div>
@@ -384,14 +377,13 @@ export function AdminPage() {
             <h2>Payment handles & fees</h2>
             {(
               [
-                ["contact_phone", "Roadside / ops phone (shown on site)"],
                 ["venmo_handle", "Venmo"],
                 ["zelle_handle", "Zelle"],
                 ["cashapp_handle", "Cash App"],
                 ["tech_fee_cents", "Tech fee (cents)"],
-                ["pantry_markup_bps", "Pantry markup (bps, 1000=10%)"],
+                ["pantry_markup_bps", "Pantry service fee (bps, 1000=10%)"],
                 ["pantry_handling_cents", "Pantry handling (cents)"],
-                ["haul_fee_cents", "Default haul fee (cents)"],
+                ["haul_fee_cents", "Case-by-case item fee (cents)"],
                 ["contact_note", "Pay screen note"],
               ] as const
             ).map(([key, label]) => (

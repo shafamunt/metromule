@@ -39,8 +39,6 @@ app.get("/api/settings/public", async (c) => {
     tech_fee_cents: Number(s.tech_fee_cents ?? 2000),
     pantry_markup_bps: Number(s.pantry_markup_bps ?? 1000),
     pantry_handling_cents: Number(s.pantry_handling_cents ?? 500),
-    haul_fee_cents: Number(s.haul_fee_cents ?? 3000),
-    contact_phone: s.contact_phone ?? "",
     contact_note: s.contact_note ?? "",
   });
 });
@@ -135,14 +133,13 @@ app.post("/api/orders/tech", async (c) => {
       unit_price_dollars: number;
       notes?: string;
     }>;
-    fee_cents?: number;
   }>(c.req.raw);
   if (!body?.name || !body.email || !body.phone || !body.items?.length) {
     return error("name, email, phone, and at least one item are required");
   }
 
   const settings = await getSettings(c.env.DB);
-  const fee = body.fee_cents ?? Number(settings.tech_fee_cents ?? 2000);
+  const fee = Number(settings.tech_fee_cents ?? 2000);
   let subtotal = 0;
   for (const item of body.items) {
     subtotal += dollarsToCents(item.unit_price_dollars) * (item.qty ?? 1);
@@ -240,55 +237,8 @@ app.post("/api/orders/pantry", async (c) => {
   return json({ id: oid, code, total_cents: total, status: "pending_payment" }, 201);
 });
 
-app.post("/api/orders/ride", async (c) => {
-  const body = await readJson<{
-    name: string;
-    email: string;
-    phone: string;
-    uniqname?: string;
-    trip_id: string;
-    seats?: number;
-  }>(c.req.raw);
-  if (!body?.name || !body.email || !body.phone || !body.trip_id) {
-    return error("name, email, phone, and trip_id are required");
-  }
-  const seats = Math.max(1, Math.min(3, body.seats ?? 1));
-
-  const trip = await c.env.DB.prepare("SELECT * FROM trips WHERE id = ?")
-    .bind(body.trip_id)
-    .first<{
-      id: string;
-      status: string;
-      seats_total: number;
-      seats_taken: number;
-      price_cents: number;
-    }>();
-  if (!trip || trip.status === "cancelled") return error("Trip not found", 404);
-  if (trip.seats_taken + seats > trip.seats_total) {
-    return error("Not enough seats left on this trip", 409);
-  }
-
-  const fee = trip.price_cents * seats;
-  const customerId = await upsertCustomer(c.env.DB, body);
-  const oid = id("ord");
-  const code = orderCode();
-
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      `INSERT INTO orders (id, code, type, status, customer_id, trip_id, item_subtotal_cents, fee_cents, total_cents, payment_note)
-       VALUES (?, ?, 'ride', 'pending_payment', ?, ?, 0, ?, ?, ?)`,
-    ).bind(oid, code, customerId, trip.id, fee, fee, code),
-    c.env.DB.prepare(
-      `INSERT INTO bookings (id, order_id, trip_id, kind, seats) VALUES (?, ?, ?, 'seat', ?)`,
-    ).bind(id("bkg"), oid, trip.id, seats),
-    c.env.DB.prepare(
-      `UPDATE trips SET seats_taken = seats_taken + ?,
-        status = CASE WHEN seats_taken + ? >= seats_total THEN 'full' ELSE status END
-       WHERE id = ?`,
-    ).bind(seats, seats, trip.id),
-  ]);
-
-  return json({ id: oid, code, total_cents: fee, status: "pending_payment" }, 201);
+app.post("/api/orders/ride", (_c) => {
+  return error("Passenger rides are no longer offered", 410);
 });
 
 app.post("/api/orders/haul", async (c) => {
@@ -301,7 +251,6 @@ app.post("/api/orders/haul", async (c) => {
     pickup_address: string;
     dropoff_address: string;
     description: string;
-    fee_dollars?: number;
   }>(c.req.raw);
   if (
     !body?.name ||
@@ -321,10 +270,7 @@ app.post("/api/orders/haul", async (c) => {
   if (!trip || trip.status === "cancelled") return error("Trip not found", 404);
 
   const settings = await getSettings(c.env.DB);
-  const fee =
-    body.fee_dollars != null
-      ? dollarsToCents(body.fee_dollars)
-      : Number(settings.haul_fee_cents ?? 3000);
+  const fee = Number(settings.haul_fee_cents ?? 3000);
   const customerId = await upsertCustomer(c.env.DB, body);
   const oid = id("ord");
   const code = orderCode();
@@ -332,7 +278,7 @@ app.post("/api/orders/haul", async (c) => {
   await c.env.DB.batch([
     c.env.DB.prepare(
       `INSERT INTO orders (id, code, type, status, customer_id, trip_id, item_subtotal_cents, fee_cents, total_cents, payment_note, pickup_address, dropoff_address, description)
-       VALUES (?, ?, 'haul', 'pending_payment', ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, 'haul', 'awaiting_confirm', ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       oid,
       code,
@@ -350,60 +296,11 @@ app.post("/api/orders/haul", async (c) => {
     ).bind(id("bkg"), oid, trip.id),
   ]);
 
-  return json({ id: oid, code, total_cents: fee, status: "pending_payment" }, 201);
+  return json({ id: oid, code, total_cents: fee, status: "awaiting_confirm" }, 201);
 });
 
-app.post("/api/orders/roadside", async (c) => {
-  const body = await readJson<{
-    name: string;
-    email: string;
-    phone: string;
-    uniqname?: string;
-    service: "lockout" | "jumpstart" | "flat_tire";
-    location: string;
-    vehicle?: string;
-    notes?: string;
-  }>(c.req.raw);
-  if (!body?.name || !body.email || !body.phone || !body.service || !body.location) {
-    return error("name, email, phone, service, and location are required");
-  }
-  if (!["lockout", "jumpstart", "flat_tire"].includes(body.service)) {
-    return error("service must be lockout, jumpstart, or flat_tire");
-  }
-
-  const labels: Record<string, string> = {
-    lockout: "Lockout help",
-    jumpstart: "Jumpstart",
-    flat_tire: "Flat tire change",
-  };
-  const description = [
-    labels[body.service],
-    body.vehicle?.trim() ? `Vehicle: ${body.vehicle.trim()}` : null,
-    body.notes?.trim() || null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  const customerId = await upsertCustomer(c.env.DB, body);
-  const oid = id("ord");
-  const code = orderCode();
-
-  await c.env.DB.prepare(
-    `INSERT INTO orders (id, code, type, status, customer_id, item_subtotal_cents, fee_cents, total_cents, payment_note, pickup_address, description)
-     VALUES (?, ?, 'roadside', 'awaiting_confirm', ?, 0, 0, 0, ?, ?, ?)`,
-  )
-    .bind(
-      oid,
-      code,
-      customerId,
-      code,
-      body.location.trim(),
-      description,
-    )
-    .run();
-
-  await audit(c.env.DB, oid, "roadside_request", body.service);
-  return json({ id: oid, code, total_cents: 0, status: "awaiting_confirm" }, 201);
+app.post("/api/orders/roadside", (_c) => {
+  return error("Roadside assistance is no longer offered", 410);
 });
 
 app.get("/api/orders/lookup", async (c) => {
@@ -493,11 +390,14 @@ app.post("/api/orders/:code/payment", async (c) => {
 
 app.post("/api/admin/login", async (c) => {
   const body = await readJson<{ password: string }>(c.req.raw);
-  const expected = c.env.ADMIN_PASSWORD || "metromule-dev";
+  const expected = c.env.ADMIN_PASSWORD;
+  const secret = c.env.SESSION_SECRET;
+  if (!expected || !secret) {
+    return error("Admin authentication is not configured", 503);
+  }
   if (!body?.password || body.password !== expected) {
     return error("Invalid password", 401);
   }
-  const secret = c.env.SESSION_SECRET || expected;
   const token = await signSession(secret);
   const secure = new URL(c.req.url).protocol === "https:";
   return new Response(JSON.stringify({ ok: true }), {
@@ -768,8 +668,8 @@ app.post("/api/admin/trips", async (c) => {
       tid,
       body.direction,
       body.depart_at,
-      body.seats_total ?? 3,
-      body.price_cents ?? 1500,
+      body.seats_total ?? 1,
+      body.price_cents ?? 0,
       body.notes ?? null,
     )
     .run();

@@ -74,7 +74,6 @@ export function clearSessionCookie(secure = true) {
 }
 
 export async function requireAdmin(request: Request, env: Env) {
-  const secret = env.SESSION_SECRET || env.ADMIN_PASSWORD || "dev-session-secret";
-  const ok = await verifySession(getCookie(request), secret);
-  return ok;
+  if (!env.SESSION_SECRET) return false;
+  return verifySession(getCookie(request), env.SESSION_SECRET);
 }

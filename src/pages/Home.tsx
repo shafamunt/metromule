@@ -15,46 +15,43 @@ export function HomePage() {
           <span className="node aa">Ann Arbor</span>
         </div>
         <p className="brand-hero">MetroMule</p>
-        <h1>Your Friday–Sunday corridor, stocked and seated.</h1>
+        <p className="pilot-label">Fall 2026 pilot · limited weekend capacity</p>
+        <h1>Your Friday–Sunday corridor, stocked.</h1>
         <p className="lede">
-          Micro Center gear, Warren pantry runs, campus rides, Marketplace hauls, and local
-          roadside help — booked ahead on the weekly Warren ↔ Ann Arbor commute.
+          Micro Center gear and Warren pantry runs, delivered on an existing weekly
+          Warren ↔ Ann Arbor commute. Orders are batched and availability stays intentionally
+          limited.
         </p>
         <div className="cta-row">
           <Link className="btn primary" to="/pantry">
             Order pantry
           </Link>
-          <Link className="btn ghost" to="/roadside">
-            Roadside help
+          <Link className="btn ghost" to="/tech">
+            Request tech
           </Link>
         </div>
       </section>
 
       <section className="services-strip">
-        <h2>Ways to ride the mule</h2>
-        <p className="section-lede">Pick a service. Pay peer-to-peer when booking. Call to confirm roadside.</p>
+        <h2>Two focused services</h2>
+        <p className="section-lede">
+          MetroMule purchases on your behalf. You reimburse the actual item cost and pay the
+          disclosed service fee before fulfillment.
+        </p>
         <div className="service-links">
           <Link to="/tech">
             <strong>Tech Conduit</strong>
-            <span>Micro Center open-box & clearance, delivered to campus</span>
+            <span>Micro Center open-box and clearance, delivered to campus</span>
           </Link>
           <Link to="/pantry">
             <strong>Pantry Pipeline</strong>
             <span>Weekly halal & South Asian grocery from Warren hubs</span>
           </Link>
-          <Link to="/rides">
-            <strong>Peer Express</strong>
-            <span>Fill empty seats on Friday and Sunday night runs</span>
-          </Link>
-          <Link to="/haul">
-            <strong>Marketplace Haul</strong>
-            <span>Mini-fridges, bikes, and packages along the route</span>
-          </Link>
-          <Link to="/roadside">
-            <strong>Roadside Assist</strong>
-            <span>Local lockouts, jumpstarts & flats — call to confirm availability</span>
-          </Link>
         </div>
+        <p className="case-by-case">
+          Already ordering? Small Marketplace items may fit the route{" "}
+          <Link to="/haul">case by case</Link>. No passenger rides or roadside service.
+        </p>
       </section>
     </Shell>
   );
