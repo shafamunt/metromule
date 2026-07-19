@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ContactFields, Field, Shell } from "../components/ui";
-import { api, directionLabel, formatWhen, money, type Trip } from "../lib/api";
+import { api, directionLabel, formatWhen, type Trip } from "../lib/api";
 
 const emptyContact = { name: "", email: "", phone: "", uniqname: "" };
 
@@ -9,7 +9,6 @@ export function HaulPage() {
   const nav = useNavigate();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [tripId, setTripId] = useState("");
-  const [feeDollars, setFeeDollars] = useState("30");
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
   const [description, setDescription] = useState("");
@@ -18,10 +17,9 @@ export function HaulPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([api.trips(), api.settings()]).then(([t, s]) => {
+    api.trips().then((t) => {
       setTrips(t.trips);
       if (t.trips[0]) setTripId(t.trips[0].id);
-      setFeeDollars(String(s.haul_fee_cents / 100));
     });
   }, []);
 
@@ -36,9 +34,8 @@ export function HaulPage() {
         pickup_address: pickup,
         dropoff_address: dropoff,
         description,
-        fee_dollars: Number(feeDollars),
       });
-      nav(`/pay/${res.code}?email=${encodeURIComponent(contact.email)}`);
+      nav(`/track?code=${res.code}&email=${encodeURIComponent(contact.email)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed");
     } finally {
@@ -49,9 +46,10 @@ export function HaulPage() {
   return (
     <Shell>
       <section className="page">
-        <h1>Marketplace Haul</h1>
+        <h1>Marketplace item request</h1>
         <p className="section-lede">
-          FB Marketplace pickups, mini-fridges, bikes, and packages along the commute corridor.
+          A limited, case-by-case add-on for small items that safely fit an existing run.
+          Submit the details for review; this is not a general hauling service.
         </p>
         <form className="panel" onSubmit={onSubmit}>
           <ContactFields values={contact} onChange={setContact} />
@@ -83,19 +81,9 @@ export function HaulPage() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
-          <Field label="Agreed fee (USD)">
-            <input
-              required
-              value={feeDollars}
-              onChange={(e) => setFeeDollars(e.target.value)}
-            />
-          </Field>
-          <p className="total-line">
-            Total <strong>{money(Math.round(Number(feeDollars || 0) * 100))}</strong>
-          </p>
           {error && <p className="error">{error}</p>}
           <button className="btn primary" disabled={busy || !tripId}>
-            {busy ? "Creating…" : "Continue to pay"}
+            {busy ? "Sending…" : "Request case-by-case review"}
           </button>
         </form>
       </section>

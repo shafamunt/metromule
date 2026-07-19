@@ -9,7 +9,7 @@ const emptyContact = { name: "", email: "", phone: "", uniqname: "" };
 export function PantryPage() {
   const nav = useNavigate();
   const [week, setWeek] = useState<PantryWeek | null>(null);
-  const [markupBps, setMarkupBps] = useState(1000);
+  const [serviceFeeBps, setServiceFeeBps] = useState(1000);
   const [handling, setHandling] = useState(500);
   const [contact, setContact] = useState(emptyContact);
   const [items, setItems] = useState<Item[]>([
@@ -21,7 +21,7 @@ export function PantryPage() {
   useEffect(() => {
     Promise.all([api.pantryCurrent(), api.settings()]).then(([p, s]) => {
       setWeek(p.week);
-      setMarkupBps(s.pantry_markup_bps);
+      setServiceFeeBps(s.pantry_markup_bps);
       setHandling(s.pantry_handling_cents);
     });
   }, []);
@@ -31,7 +31,7 @@ export function PantryPage() {
     0,
   );
   const subCents = Math.round(subtotal * 100);
-  const fee = Math.round((subCents * markupBps) / 10000) + handling;
+  const fee = Math.round((subCents * serviceFeeBps) / 10000) + handling;
   const total = subCents + fee;
 
   async function onSubmit(e: FormEvent) {
@@ -61,8 +61,8 @@ export function PantryPage() {
       <section className="page">
         <h1>Pantry Pipeline</h1>
         <p className="section-lede">
-          Weekly batch from Al-Aqsa, Patel Brothers, and nearby Warren hubs. 10% markup + $5
-          handling.
+          Weekly batch from Al-Aqsa, Patel Brothers, and nearby Warren hubs. MetroMule shops as
+          your agent; the service fee is 10% of the estimated basket plus $5 handling.
         </p>
         {week ? (
           <p className="callout">
@@ -136,7 +136,7 @@ export function PantryPage() {
             Add item
           </button>
           <p className="total-line">
-            Est. total <strong>{money(total)}</strong> (includes markup + handling)
+            Est. total <strong>{money(total)}</strong> (estimated items + service fee)
           </p>
           {error && <p className="error">{error}</p>}
           <button className="btn primary" disabled={busy || !week}>

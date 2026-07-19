@@ -74,9 +74,11 @@ export function PayPage() {
   return (
     <Shell>
       <section className="page">
-        <h1>Pay peer-to-peer</h1>
+        <h1>Fund your order</h1>
         <p className="section-lede">
-          Send a P2P gift with your order code in the note. Then mark it sent so we can confirm.
+          Send the displayed order total with your order code in the note. This covers the
+          estimated item reimbursement and disclosed service fee; the receipt is reconciled
+          after purchase.
         </p>
 
         {!order && (

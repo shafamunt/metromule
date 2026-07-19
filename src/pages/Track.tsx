@@ -87,7 +87,10 @@ export function TrackPage() {
               </ul>
             )}
             {order.status === "awaiting_confirm" && (
-              <p className="callout">Waiting on a call/confirm — we have your request.</p>
+              <p className="callout">
+                Request received. We will confirm whether it safely fits an existing run before
+                asking for payment.
+              </p>
             )}
             {order.status === "pending_payment" && (
               <Link

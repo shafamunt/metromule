@@ -11,15 +11,15 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav>
           <NavLink to="/tech">Tech</NavLink>
           <NavLink to="/pantry">Pantry</NavLink>
-          <NavLink to="/rides">Rides</NavLink>
-          <NavLink to="/haul">Haul</NavLink>
-          <NavLink to="/roadside">Roadside</NavLink>
           <NavLink to="/track">Track</NavLink>
         </nav>
       </header>
       <main>{children}</main>
       <footer className="site-footer">
-        <p>Warren ↔ Ann Arbor peer runs. Not a registered business checkout — P2P gifts only.</p>
+        <p>
+          Limited Fri–Sun purchasing and delivery agency. Item costs are reimbursed at actual
+          cost; service fees are disclosed before payment.
+        </p>
       </footer>
     </div>
   );
